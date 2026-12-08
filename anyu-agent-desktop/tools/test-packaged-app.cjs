@@ -13,6 +13,9 @@ async function main() {
   let electron = await launch()
   try {
     let page = await electron.firstWindow()
+    page.on('console', message => {
+      if (message.text().startsWith('Texture load:')) console.warn(message.text())
+    })
     page.on('pageerror', error => {
       if (process.platform === 'darwin' && process.env.CI && error.message === 'Error creating WebGL context.') report.graphicsWarnings.push('Hosted macOS runner cannot render the decorative WebGL scene.')
       else report.errors.push(error.stack || error.message)
