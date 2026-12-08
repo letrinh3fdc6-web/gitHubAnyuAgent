@@ -3313,7 +3313,14 @@ app.whenReady().then(async () => {
   setInterval(() => { void syncShopMonitorJobs() }, 60 * 1000)
   setTimeout(() => { void syncShopMonitorJobs() }, 5000)
   session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
-     callback({ responseHeaders: { ...details.responseHeaders, 'Content-Security-Policy': ["default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'"] } })
+    const documentUrl = details.url.split('?')[0]
+    const scene = globalEdition && details.resourceType === 'subFrame' && (
+      documentUrl === RENDERER_ORIGIN + '/anyu-character/' ||
+      documentUrl === RENDERER_ORIGIN + '/anyu-character/index.html'
+    )
+    // The local login-scene frame decodes its models in WASM workers.
+    const scripts = scene ? "script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:" : "script-src 'self'"
+    callback({ responseHeaders: { ...details.responseHeaders, 'Content-Security-Policy': [`default-src 'self'; style-src 'self' 'unsafe-inline'; ${scripts}; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'`] } })
   })
   // Permissions are explicit: the app only needs clipboard access for its copy
   // buttons. Camera, microphone, geolocation and notifications stay denied.
