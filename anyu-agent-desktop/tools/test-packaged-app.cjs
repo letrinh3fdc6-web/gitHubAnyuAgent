@@ -15,7 +15,7 @@ async function main() {
     let page = await electron.firstWindow()
     page.on('pageerror', error => {
       if (process.platform === 'darwin' && process.env.CI && error.message === 'Error creating WebGL context.') report.graphicsWarnings.push('Hosted macOS runner cannot render the decorative WebGL scene.')
-      else report.errors.push(error.message)
+      else report.errors.push(error.stack || error.message)
     })
     await page.waitForURL(url => url.protocol === 'anyu-app:' && (url.pathname.includes('/login') || url.hash.includes('/login')), { timeout: 60000 })
     await page.locator('input[type="password"]').waitFor({ timeout: 60000 })
