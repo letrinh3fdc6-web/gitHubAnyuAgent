@@ -105,11 +105,18 @@ jobs:
           EXPECTED_ARCH: ${{ matrix.macho_arch }}
         run: |
           set -euo pipefail
-          app_binary="$(find anyu-agent-desktop/dist -type f -path '*/AnyuAgent Global.app/Contents/MacOS/AnyuAgentGlobal' -print -quit)"
-          runtime_binary="$(find anyu-agent-desktop/dist -type f -path '*/AnyuAgent Global.app/Contents/Resources/pi-runtime/pi' -print -quit)"
-          test -n "${app_binary}" && test -n "${runtime_binary}"
-          file "${app_binary}" "${runtime_binary}" | tee "${RUNNER_TEMP}/anyu-architectures.txt"
-          test "$(grep -c "${EXPECTED_ARCH}" "${RUNNER_TEMP}/anyu-architectures.txt")" -eq 2
+          bundle="$(find "$GITHUB_WORKSPACE/anyu-agent-desktop/dist" -mindepth 2 -maxdepth 2 -type d -name '*.app' -print -quit)"
+          test -n "$bundle"
+          plist="$bundle/Contents/Info.plist"
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$plist")" = com.anyu.agent.global
+          executable="$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$plist")"
+          app_binary="$bundle/Contents/MacOS/$executable"
+          runtime_binary="$bundle/Contents/Resources/pi-runtime/pi"
+          test -x "$app_binary" && test -x "$runtime_binary"
+          file "$app_binary" "$runtime_binary" | tee "$RUNNER_TEMP/anyu-architectures.txt"
+          test "$(lipo -archs "$app_binary")" = "$EXPECTED_ARCH"
+          test "$(lipo -archs "$runtime_binary")" = "$EXPECTED_ARCH"
+          printf 'ANYU_SMOKE_EXECUTABLE=%s\n' "$app_binary" >> "$GITHUB_ENV"
 
       - name: Test packaged application
         env:
@@ -119,8 +126,7 @@ jobs:
         run: |
           set -euo pipefail
           npm install --prefix "${RUNNER_TEMP}/anyu-smoke" --ignore-scripts --no-audit --no-fund playwright
-          export ANYU_SMOKE_EXECUTABLE="$(find "$GITHUB_WORKSPACE/anyu-agent-desktop/dist" -type f -path '*/AnyuAgent Global.app/Contents/MacOS/AnyuAgentGlobal' -print -quit)"
-          test -n "$ANYU_SMOKE_EXECUTABLE"
+          test -x "$ANYU_SMOKE_EXECUTABLE"
           node anyu-agent-desktop/tools/test-packaged-app.cjs
           node anyu-agent-desktop/tools/test-creative-packaged-app.cjs
 
