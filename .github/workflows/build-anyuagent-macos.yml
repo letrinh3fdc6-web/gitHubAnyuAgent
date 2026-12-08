@@ -1,4 +1,4 @@
-name: Build AnyuAgent for macOS
+name: Build AnyuAgent Global for macOS
 
 on:
   workflow_dispatch:
@@ -105,8 +105,8 @@ jobs:
           EXPECTED_ARCH: ${{ matrix.macho_arch }}
         run: |
           set -euo pipefail
-          app_binary="$(find anyu-agent-desktop/dist -type f -path '*/AnyuAgent.app/Contents/MacOS/AnyuAgent' -print -quit)"
-          runtime_binary="$(find anyu-agent-desktop/dist -type f -path '*/AnyuAgent.app/Contents/Resources/pi-runtime/pi' -print -quit)"
+          app_binary="$(find anyu-agent-desktop/dist -type f -path '*/AnyuAgent Global.app/Contents/MacOS/AnyuAgentGlobal' -print -quit)"
+          runtime_binary="$(find anyu-agent-desktop/dist -type f -path '*/AnyuAgent Global.app/Contents/Resources/pi-runtime/pi' -print -quit)"
           test -n "${app_binary}" && test -n "${runtime_binary}"
           file "${app_binary}" "${runtime_binary}" | tee "${RUNNER_TEMP}/anyu-architectures.txt"
           test "$(grep -c "${EXPECTED_ARCH}" "${RUNNER_TEMP}/anyu-architectures.txt")" -eq 2
@@ -119,7 +119,7 @@ jobs:
         run: |
           set -euo pipefail
           npm install --prefix "${RUNNER_TEMP}/anyu-smoke" --ignore-scripts --no-audit --no-fund playwright
-          export ANYU_SMOKE_EXECUTABLE="$(find "$GITHUB_WORKSPACE/anyu-agent-desktop/dist" -type f -path '*/AnyuAgent.app/Contents/MacOS/AnyuAgent' -print -quit)"
+          export ANYU_SMOKE_EXECUTABLE="$(find "$GITHUB_WORKSPACE/anyu-agent-desktop/dist" -type f -path '*/AnyuAgent Global.app/Contents/MacOS/AnyuAgentGlobal' -print -quit)"
           test -n "$ANYU_SMOKE_EXECUTABLE"
           node anyu-agent-desktop/tools/test-packaged-app.cjs
           node anyu-agent-desktop/tools/test-creative-packaged-app.cjs
@@ -178,13 +178,13 @@ jobs:
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: anyuagent-v1.0.99
+          tag_name: anyuagent-global-v1.0.99
           target_commitish: ${{ github.sha }}
-          name: AnyuAgent 1.0.99
+          name: AnyuAgent Global 1.0.99 for macOS
           draft: true
           make_latest: false
           body: |
-            AnyuAgent 1.0.99 packages the current desktop workspace and renderer with consistent usage-summary cache rates and Codex HTTP context compatibility aligned with Sub2API v0.2.25.
+            AnyuAgent Global is configured for open.ailzd.com and uses a separate application ID and data directory.
 
             macOS downloads include separate Apple Silicon and Intel DMG/ZIP packages. Each package includes a matching native runtime. These packages are unsigned and are not notarized.
 

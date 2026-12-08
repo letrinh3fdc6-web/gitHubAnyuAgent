@@ -1,6 +1,7 @@
 {
   "name": "anyu-agent-desktop",
   "version": "1.0.99",
+  "anyuEdition": "global",
   "description": "AnyuAgent standalone desktop workspace",
   "main": "main.cjs",
   "author": "Anyu AI",
@@ -98,8 +99,9 @@
     "electron-builder": "26.15.3"
   },
   "build": {
-    "appId": "com.anyu.agent",
-    "productName": "AnyuAgent",
+    "appId": "com.anyu.agent.global",
+    "productName": "AnyuAgent Global",
+    "executableName": "AnyuAgentGlobal",
     "artifactName": "AnyuAgent-Setup-${version}.exe",
     "asar": true,
     "afterPack": "tools/pack-runtimes.cjs",
@@ -235,7 +237,8 @@
       ],
       "icon": "branding/logo.png",
       "category": "public.app-category.developer-tools",
-      "artifactName": "AnyuAgent-${version}-${arch}.${ext}"
+      "minimumSystemVersion": "13.0.0",
+      "artifactName": "AnyuAgent-Global-${version}-${arch}.${ext}"
     },
     "nsis": {
       "include": "build/installer.nsh",

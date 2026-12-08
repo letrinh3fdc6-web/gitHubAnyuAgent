@@ -67,7 +67,8 @@ const {
 } = require('./elevation-intent.cjs')
 // 思考强度模板库：主进程与渲染层共用同一份判断，避免两边正则漂移。
 const { resolveThinking } = require('./thinking-presets.js')
-const DESKTOP_APP_ID = app.isPackaged ? 'com.anyu.agent' : 'com.anyu.agent.dev'
+const globalEdition = require('./package.json').anyuEdition === 'global'
+const DESKTOP_APP_ID = (globalEdition ? 'com.anyu.agent.global' : 'com.anyu.agent') + (app.isPackaged ? '' : '.dev')
 if (process.platform === 'win32') app.setAppUserModelId(DESKTOP_APP_ID)
 
 // GPU 缓存在部分机器上会反复"拒绝访问 (0x5)"导致 GPU 进程崩溃 → 窗口关闭 → app 退出。
@@ -81,7 +82,7 @@ if (String(process.env.ANYU_DISABLE_GPU || '') === '1' || fs.existsSync(gpuFlagP
 }
 
 // 发布包默认连接正式服务；本机联调仍通过下方显式本机开关启用。
-const OFFICIAL_API_ORIGIN = String(process.env.ANYU_DEFAULT_API_BASE || 'https://x.ailzd.com').trim()
+const OFFICIAL_API_ORIGIN = globalEdition ? 'https://open.ailzd.com' : String(process.env.ANYU_DEFAULT_API_BASE || 'https://x.ailzd.com').trim()
 // Session binding on the backend hashes trusted client IP + User-Agent. Every
 // main-process request must therefore use one stable UA, including the local
 // gateway bridge that forwards pi traffic.
@@ -149,7 +150,7 @@ function isLocalOrigin(value) {
 }
 
 const customApiBase = String(process.env.ANYU_API_BASE || '').trim()
-const allowCustomApiBase = process.env.ANYU_ALLOW_CUSTOM_API_BASE === '1'
+const allowCustomApiBase = !globalEdition && process.env.ANYU_ALLOW_CUSTOM_API_BASE === '1'
 // 发布包默认只访问正式域名；本机地址必须显式开启 ANYU_ALLOW_LOCAL_API_BASE=1 才允许生效，
 // 避免已安装的客户端在用户不知情的情况下把登录、密钥和模型请求打进 127.0.0.1。
 const allowLocalApiBase = process.env.ANYU_ALLOW_LOCAL_API_BASE === '1'
@@ -181,8 +182,12 @@ const AIHUB_ENV_TOKEN = String(process.env.ANYU_AIHUB_TOKEN || '').trim()
 // 本机联调实例保持离线，避免启动时通过更新检查访问线上服务。
 const LOCAL_ONLY_API = localRuntime && ['127.0.0.1', 'localhost', '[::1]'].includes(new URL(API_BASE).hostname.toLowerCase())
 const PI_PROVIDER = 'anyu-gateway'
-const UPDATE_MANIFEST_URL = process.env.ANYU_UPDATE_MANIFEST_URL || `${GATEWAY_BASE}/downloads/downloads-manifest.json`
-const USER_DATA_DIR = String(process.env.ANYU_USER_DATA_DIR || '').trim()
+const UPDATE_MANIFEST_URL = globalEdition
+  ? 'https://open.ailzd.com/downloads/anyuagent-global-manifest.json'
+  : process.env.ANYU_UPDATE_MANIFEST_URL || `${GATEWAY_BASE}/downloads/downloads-manifest.json`
+const USER_DATA_DIR = String(process.env.ANYU_USER_DATA_DIR || (globalEdition
+  ? path.join(app.getPath('appData'), 'AnyuAgent Global')
+  : '')).trim()
 // 本机联调可使用独立数据目录，未设置时保持 Electron 默认路径不变。
 if (USER_DATA_DIR) {
   const resolvedUserDataDir = path.resolve(USER_DATA_DIR)

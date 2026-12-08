@@ -1,17 +1,30 @@
-window.addEventListener('anyu:app-ready', () => requestAnimationFrame(() => requestAnimationFrame(() => {
-  const route = location.pathname.replace(/\/+$/, '') || '/'
-  if (!['/', '/home'].includes(route)) return
-  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
-  for (const [rel, href, as] of [
-    ['modulepreload', '/_astro/index.astro_astro_type_script_index_0_lang.Cu0uHvXK.js?v=__ANYU_RUNTIME_VERSION__', 'script'],
-    ['preload', '/common/scene.glb', 'fetch'],
-  ]) {
-    const link = document.createElement('link')
-    link.rel = rel
-    link.href = href
-    link.as = as
-    link.crossOrigin = 'anonymous'
-    link.fetchPriority = 'low'
-    document.head.appendChild(link)
+// The poster is the first paint, even when motion or data saving skips WebGL.
+// Let the iframe own its module map and model preload when animation is requested.
+(() => {
+  const page = location.pathname.replace(/\/+$/, '') || '/'
+  const desktop = document.documentElement.hasAttribute('data-anyu-app')
+  const entry = page === '/' || page === '/home' ? 'home' : page === '/login' || page === '/register' ? 'auth' : ''
+  if (entry && !desktop) {
+    document.documentElement.dataset.anyuEntry = entry
+    const poster = document.createElement('link')
+    poster.rel = 'preload'
+    poster.as = 'image'
+    poster.type = 'image/webp'
+    const narrow = matchMedia('(max-width: 900px)').matches
+    poster.href = '/anyu-character/poster' + (narrow ? (entry === 'home' ? '-home-mobile' : '-mobile') : '') + '.webp'
+    poster.fetchPriority = 'high'
+    document.head.appendChild(poster)
+    return
   }
-})), { once: true })
+  const state = page === '/' || page === '/home' ? 'vision'
+    : ['/login', '/register', '/forgot-password', '/reset-password'].includes(page) ? 'mission' : ''
+  if (!state) return
+  const size = window.matchMedia('(max-width: 640px)').matches ? 'mobile' : 'desktop'
+  const link = document.createElement('link')
+  link.rel = 'preload'
+  link.as = 'image'
+  link.type = 'image/webp'
+  link.href = '/anyu-stage/' + state + '-' + size + '.webp'
+  link.fetchPriority = 'high'
+  document.head.appendChild(link)
+})()

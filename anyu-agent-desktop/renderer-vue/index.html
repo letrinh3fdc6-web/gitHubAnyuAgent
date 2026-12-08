@@ -2,96 +2,20 @@
 <html lang="zh-CN" data-anyu-app="true">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AnyuAgent</title>
+    <link rel="icon" type="image/png" href="/assets/anyu-logo-mark-DZnDYLlJ.png" />
     <style>
-      html, body { margin: 0; background: #d8e2e4; }
-
-      #anyu-startup {
-        position: fixed;
-        inset: 0;
-        z-index: 2147483000;
-        background: #d8e2e4;
-        color: #15282b;
-        font-family: Arial, Helvetica, sans-serif;
-        letter-spacing: 0;
-        pointer-events: auto;
-        transition: opacity 240ms ease-out;
-      }
-
-      #anyu-startup.is-ready {
-        opacity: 0;
-        pointer-events: none;
-      }
-
-      .anyu-startup__content {
-        position: absolute;
-        top: 45%;
-        left: 50%;
-        width: min(264px, calc(100% - 64px));
-        transform: translate(-50%, -50%);
-      }
-
-      .anyu-startup__wordmark { font: 800 28px/1 Arial, Helvetica, sans-serif; }
-
-      .anyu-startup__label { margin: 22px 0 10px; color: #52686c; font-size: 11px; line-height: 16px; }
-
-      .anyu-startup__track { height: 2px; overflow: hidden; background: rgba(21, 40, 43, 0.13); }
-
-      .anyu-startup__track::after {
-        content: '';
-        display: block;
-        width: 30%;
-        height: 100%;
-        background: #15282b;
-        animation: anyu-startup-scan 1.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
-      }
-
-      @keyframes anyu-startup-scan {
-        from { transform: translateX(-100%); }
-        to { transform: translateX(340%); }
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        #anyu-startup { transition: none; }
-        .anyu-startup__track::after { animation: none; }
-      }
+      #anyu-startup { position:fixed; inset:0; display:grid; place-items:center; color:#232730; background:#adb3bf; font:700 24px system-ui,sans-serif; }
     </style>
-  <!-- ANYU_STARTUP_PRELOADS_START -->
-    <script nonce="__CSP_NONCE_VALUE__">window.addEventListener('anyu:app-ready', () => requestAnimationFrame(() => requestAnimationFrame(() => {
-  const route = location.pathname.replace(/\/+$/, '') || '/'
-  if (!['/', '/home'].includes(route)) return
-  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
-  for (const [rel, href, as] of [
-    ['modulepreload', '/_astro/index.astro_astro_type_script_index_0_lang.Cu0uHvXK.js?v=d7dd2b867f6a', 'script'],
-    ['preload', '/common/scene.glb', 'fetch'],
-  ]) {
-    const link = document.createElement('link')
-    link.rel = rel
-    link.href = href
-    link.as = as
-    link.crossOrigin = 'anonymous'
-    link.fetchPriority = 'low'
-    document.head.appendChild(link)
-  }
-})), { once: true })
-</script>
-    <!-- ANYU_STARTUP_PRELOADS_END -->
-    <script type="module" crossorigin src="/assets/index-BUkidwvU.js"></script>
-    <link rel="modulepreload" crossorigin href="/assets/vendor-vue-B0TEx6Yr.js">
-    <link rel="modulepreload" crossorigin href="/assets/vendor-i18n-C4hgdeGs.js">
+    <title>AnyuAgent</title>
+    <script type="module" crossorigin src="/assets/index-CGT2L6lC.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/vendor-vue-DMIxpbO6.js">
+    <link rel="modulepreload" crossorigin href="/assets/vendor-i18n-CXU99QJ0.js">
     <link rel="modulepreload" crossorigin href="/assets/vendor-http-B8_nURbH.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-DyxAuN0L.css">
+    <link rel="stylesheet" crossorigin href="/assets/index-C2uh6xQu.css">
   </head>
   <body>
-    <div id="anyu-startup" role="status" aria-label="ANYU loading">
-      <div class="anyu-startup__content" aria-hidden="true">
-        <div class="anyu-startup__wordmark">ANYU</div>
-        <div class="anyu-startup__label">正在启动</div>
-        <div class="anyu-startup__track"></div>
-      </div>
-    </div>
-    <div id="app"></div>
+    <div id="anyu-startup" role="status" data-entry-label="starting" aria-label="Starting up">ANYU</div>
+    <div id="app"></div>
   </body>
 </html>
